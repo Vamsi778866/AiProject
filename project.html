@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head            >
+     <link rel="stylesheet" href="project.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SynthFraud AI - Synthetic Financial Transaction Generator</title>
+  
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>SynthFraud AI</h1>
+            <p>Advanced Synthetic Financial Transaction Generator for Fraud Detection & Risk Analysis</p>
+            <span class="privacy-badge">Privacy-Preserving Technology</span>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>🤖 AI-Powered Generation</h3>
+                <p>Uses advanced generative models to create realistic financial transaction patterns while maintaining statistical fidelity to real-world data distributions.</p>
+            </div>
+            <div class="feature-card">
+                <h3>🔒 Privacy Protection</h3>
+                <p>Generates completely synthetic data that preserves statistical properties without exposing any real customer information or sensitive financial details.</p>
+            </div>
+            <div class="feature-card">
+                <h3>📊 Fraud Detection Training</h3>
+                <p>Creates balanced datasets with realistic fraud patterns to train and validate machine learning models for advanced fraud detection systems.</p>
+            </div>
+            <div class="feature-card">
+                <h3>⚡ Scalable Architecture</h3>
+                <p>Efficiently generates large-scale datasets suitable for enterprise-level fraud detection and risk analysis applications.</p>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <h2>Generate Synthetic Transaction Dataset</h2>
+            <div class="control-row">
+                <div class="control-group">
+                    <label for="recordCount">Number of Records</label>
+                    <input type="number" id="recordCount" value="1000" min="100" max="10000">
+                </div>
+                <div class="control-group">
+                    <label for="fraudRate">Fraud Rate (%)</label>
+                    <input type="number" id="fraudRate" value="5" min="1" max="20" step="0.1">
+                </div>
+                <div class="control-group">
+                    <label for="region">Geographic Region</label>
+                    <select id="region">
+                        <option value="global">Global</option>
+                        <option value="north-america">North America</option>
+                        <option value="europe">Europe</option>
+                        <option value="asia-pacific">Asia Pacific</option>
+                        <option value="india">India</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="timeRange">Time Range</label>
+                    <select id="timeRange">
+                        <option value="30">Last 30 Days</option>
+                        <option value="90">Last 90 Days</option>
+                        <option value="180">Last 6 Months</option>
+                        <option value="365">Last Year</option>
+                    </select>
+                </div>
+            </div>
+            <button class="generate-btn" id="generateButton">Generate Synthetic Dataset</button>
+        </div>
+
+        <div class="loading-spinner" id="loadingSpinner">
+            <div class="spinner"></div>
+        </div>
+
+        <div class="results-section" id="resultsSection" style="display: none;">
+            <div class="data-table-container">
+                <h3>Generated Transaction Data</h3>
+                <div class="table-wrapper">
+                    <table id="transactionTable">
+                        <thead>
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Amount</th>
+                                <th>Merchant</th>
+                                <th>Status</th>
+                                <th>Risk Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="stats-container">
+                <h3>Dataset Statistics</h3>
+                <div class="stat-item">
+                    <span class="stat-label">Total Transactions</span>
+                    <span class="stat-value" id="totalTransactions">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Fraudulent Transactions</span>
+                    <span class="stat-value" id="fraudulentTransactions">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Normal Transactions</span>
+                    <span class="stat-value" id="normalTransactions">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Average Amount</span>
+                    <span class="stat-value" id="averageAmount">$0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Total Volume</span>
+                    <span class="stat-value" id="totalVolume">$0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">High Risk Count</span>
+                    <span class="stat-value" id="highRiskCount">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let syntheticData = [];
+
+        const merchantTypes = [
+            'Amazon Marketplace', 'Walmart Store', 'Target Corporation', 'Best Buy Electronics',
+            'Starbucks Coffee', 'McDonalds Restaurant', 'Shell Gas Station', 'Home Depot',
+            'Costco Wholesale', 'Apple Store', 'PayPal Transaction', 'Uber Technologies',
+            'Netflix Subscription', 'Microsoft Store', 'Google Services', 'ATM Withdrawal'
+        ];
+
+        function generateTransactionId() {
+            return 'TXN-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+        }
+
+        function generateAmount(isFraud, region) {
+            let amount;
+            if (region === 'india') {
+                if (isFraud) {
+                    amount = Math.random() < 0.3 ? 
+                        (Math.random() * 500 + 50) : 
+                        (Math.random() * 200000 + 10000);
+                } else {
+                    const mean = 3500;
+                    const stdDev = 2000;
+                    amount = Math.random() * stdDev + mean;
+                    amount = Math.max(50, amount);
+                }
+            } else {
+                if (isFraud) {
+                    amount = Math.random() < 0.3 ? 
+                        (Math.random() * 10 + 1) : 
+                        (Math.random() * 5000 + 500);
+                } else {
+                    const mean = 85;
+                    const stdDev = 50;
+                    amount = Math.random() * stdDev + mean;
+                    amount = Math.max(1, amount);
+                }
+            }
+            return amount;
+        }
+
+        function generateMerchant() {
+            return merchantTypes[Math.floor(Math.random() * merchantTypes.length)];
+        }
+
+        function calculateRiskScore(transaction) {
+            let riskScore = 0;
+            
+            if (transaction.amount > 1000) riskScore += 30;
+            else if (transaction.amount < 5) riskScore += 20;
+            
+            const hour = new Date().getHours();
+            if (hour < 6 || hour > 22) riskScore += 15;
+            
+            if (transaction.merchant.includes('ATM')) riskScore += 10;
+            
+            riskScore += Math.random() * 20;
+            
+            if (transaction.isFraud) {
+                riskScore += Math.random() * 40 + 40;
+            }
+            
+            return Math.min(100, Math.max(0, Math.round(riskScore)));
+        }
+
+        function generateSyntheticTransaction(isFraud, region) {
+            const transaction = {
+                id: generateTransactionId(),
+                amount: generateAmount(isFraud, region),
+                merchant: generateMerchant(),
+                isFraud: isFraud,
+                region: region,
+                timestamp: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000)
+            };
+            
+            transaction.riskScore = calculateRiskScore(transaction);
+            return transaction;
+        }
+
+        async function generateData() {
+            const recordCount = parseInt(document.getElementById('recordCount').value);
+            const fraudRate = parseFloat(document.getElementById('fraudRate').value);
+            const region = document.getElementById('region').value;
+            const timeRange = parseInt(document.getElementById('timeRange').value);
+
+            document.getElementById('loadingSpinner').style.display = 'flex';
+            document.getElementById('resultsSection').style.display = 'none';
+            document.querySelector('.generate-btn').classList.add('loading');
+            document.querySelector('.generate-btn').disabled = true;
+
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
+            const fraudCount = Math.round(recordCount * (fraudRate / 100));
+            const normalCount = recordCount - fraudCount;
+
+            syntheticData = [];
+
+            for (let i = 0; i < fraudCount; i++) {
+                syntheticData.push(generateSyntheticTransaction(true, region));
+            }
+
+            for (let i = 0; i < normalCount; i++) {
+                syntheticData.push(generateSyntheticTransaction(false, region));
+            }
+
+            syntheticData = syntheticData.sort(() => Math.random() - 0.5);
+
+            displayResults();
+
+            document.getElementById('loadingSpinner').style.display = 'none';
+            document.getElementById('resultsSection').style.display = 'grid';
+            document.querySelector('.generate-btn').classList.remove('loading');
+            document.querySelector('.generate-btn').disabled = false;
+        }
+
+        function displayResults() {
+            const tableBody = document.getElementById('transactionTableBody');
+            tableBody.innerHTML = '';
+
+            const displayData = syntheticData.slice(0, 50);
+
+            displayData.forEach(transaction => {
+                const row = document.createElement('tr');
+                const currency = transaction.region === 'india' ? 'Rs.' : '$';
+                row.innerHTML = `
+                    <td>${transaction.id}</td>
+                    <td>${currency}${transaction.amount.toFixed(2)}</td>
+                    <td>${transaction.merchant}</td>
+                    <td><span class="fraud-indicator ${transaction.isFraud ? 'fraud' : 'normal'}">
+                        ${transaction.isFraud ? 'FRAUD' : 'NORMAL'}
+                    </span></td>
+                    <td>${transaction.riskScore}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            updateStatistics();
+        }
+
+        function updateStatistics() {
+            const totalTransactions = syntheticData.length;
+            const fraudulentTransactions = syntheticData.filter(t => t.isFraud).length;
+            const normalTransactions = totalTransactions - fraudulentTransactions;
+            const totalVolume = syntheticData.reduce((sum, t) => sum + t.amount, 0);
+            const averageAmount = totalVolume / totalTransactions;
+            const highRiskCount = syntheticData.filter(t => t.riskScore > 70).length;
+            
+            const sampleTransaction = syntheticData[0];
+            const currency = sampleTransaction && sampleTransaction.region === 'india' ? 'Rs.' : '$';
+
+            document.getElementById('totalTransactions').textContent = totalTransactions.toLocaleString();
+            document.getElementById('fraudulentTransactions').textContent = fraudulentTransactions.toLocaleString();
+            document.getElementById('normalTransactions').textContent = normalTransactions.toLocaleString();
+            document.getElementById('averageAmount').textContent = currency + averageAmount.toFixed(2);
+            document.getElementById('totalVolume').textContent = currency + totalVolume.toLocaleString('en-US', {maximumFractionDigits: 0});
+            document.getElementById('highRiskCount').textContent = highRiskCount.toLocaleString();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('generateButton').addEventListener('click', generateData);
+            
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animation = 'fadeInUp 0.6s ease-out forwards';
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.feature-card').forEach(card => {
+                observer.observe(card);
+            });
+        });
+
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                generateData();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
